@@ -4,16 +4,18 @@ Strudel live-coding music experiments in VS Code, with optional local custom sam
 
 ## What this repo contains
 
-- Strudel tune files:
-  - `one.strudel.js`
-  - `two.strudel.js`
-  - `time.strudel.js`
-  - `tutorial.strudel.js`
+- Strudel tune files (in `tracks/`):
+  - `tracks/one.strudel.js` — "Late Night Drive" layered synth + drums
+  - `tracks/two.strudel.js` — distorted variant of Late Night Drive
+  - `tracks/time.strudel.js` — Pink Floyd "Time" approximation
+  - `tracks/tutorial.strudel.js` — prebake-based tutorial experiments
 - Local sample tooling:
-  - `scripts/sampler-smoke.js`
-  - `scripts/validate-sample-refs.js`
+  - `scripts/sampler-smoke.js` — endpoint + JSON health check
+  - `scripts/validate-sample-refs.js` — static scan for missing sample refs
 - Design doc:
   - `LLD.md`
+
+> **Note:** The included tunes use Strudel's built-in synths and drum sounds (`bd`, `sd`, `hh`, `sawtooth`, `triangle`, etc.) so they play without any local sample files. The sample tooling is available for when you add your own audio.
 
 ## Prerequisites
 
@@ -29,31 +31,35 @@ Strudel live-coding music experiments in VS Code, with optional local custom sam
 npm install
 ```
 
-2. Create local sample folders:
+2. Open any `tracks/*.strudel.js` file in VS Code and evaluate with **Cmd+Enter**.
+
+The included tunes work out of the box with built-in sounds — no sample server needed.
+
+### Adding local samples (optional)
+
+3. Create local sample folders:
 
 ```bash
 npm run samples:init
 ```
 
-3. Add audio files (`.wav`, `.mp3`, `.ogg`) into:
+4. Add audio files (`.wav`, `.mp3`, `.ogg`) into:
 
-- `samples/kick`
-- `samples/snare`
-- `samples/hh`
+- `samples/kick/`
+- `samples/snare/`
+- `samples/hh/`
 
-4. Start local sample server:
+5. Start local sample server:
 
 ```bash
 npm run samples
 ```
 
-5. In your Strudel file, load local samples:
+6. In your Strudel file, load local samples:
 
 ```js
-await samples(String.raw`http://localhost:5432`)
+await samples(String.raw`http://localhost:5432`);
 ```
-
-6. Open a `.strudel.js` file in VS Code and evaluate with **Cmd+Enter**.
 
 ## npm Scripts
 
@@ -125,14 +131,12 @@ Override endpoint for checks:
 STRUDEL_SAMPLES_URL=http://localhost:5432 npm run samples:check
 ```
 
-## GitHub Notes
+## Git Notes
 
-Before pushing:
-
-- Ensure `node_modules/` is ignored by Git
-- Keep `package-lock.json` committed for reproducible installs
-- Include any custom sample packs separately if they are large/licensed
+The `.gitignore` excludes `node_modules/` and `samples/` (user audio files).
+Keep `package-lock.json` committed for reproducible installs.
+Include custom sample packs separately if they are large or separately licensed.
 
 ## License
 
-Add a license file if you plan to publish this publicly.
+ISC (see `package.json`). Add a dedicated LICENSE file if publishing publicly.

@@ -5,16 +5,21 @@
 This document defines the low-level design for the current Strudel workspace as a local composition + sample-serving toolchain.
 
 In scope:
+
 - Strudel tune runtime files
 - Local sample server integration
 - Validation and smoke-test scripts
 - npm command surface for repeatable workflows
 
 Primary implementation files:
+
 - package.json
 - scripts/sampler-smoke.js
 - scripts/validate-sample-refs.js
-- tutorial.strudel.js
+- tracks/one.strudel.js
+- tracks/two.strudel.js
+- tracks/time.strudel.js
+- tracks/tutorial.strudel.js
 
 ---
 
@@ -23,8 +28,9 @@ Primary implementation files:
 The project runs in three cooperating layers:
 
 1. Composition runtime (Strudel VS)
-   - Evaluates .strudel.js files
+   - Evaluates .strudel.js files (located under tracks/)
    - Plays synth/sample patterns
+   - Built-in sounds (bd, sd, hh, sawtooth, triangle, square, etc.) need no server
    - Supports optional remote prebake loading
 
 2. Local sample serving (@strudel/sampler)
@@ -41,35 +47,42 @@ The project runs in three cooperating layers:
 
 ### 3.1 Components
 
-A) Strudel Tune Files
-- one.strudel.js
-- two.strudel.js
-- time.strudel.js
-- tutorial.strudel.js
+A) Strudel Tune Files (tracks/)
+
+- tracks/one.strudel.js — "Late Night Drive" layered synth + drums
+- tracks/two.strudel.js — distorted variant of Late Night Drive
+- tracks/time.strudel.js — Pink Floyd "Time" approximation
+- tracks/tutorial.strudel.js — prebake-based tutorial experiments (loads Switch Angel's prebake via fetch+eval)
 
 B) Sample Server
+
 - npm script: samples
 - Binary: sampler (from @strudel/sampler)
 - Serving root: http://localhost:5432
 
 C) Health/Validation Scripts
+
 - scripts/sampler-smoke.js
 - scripts/validate-sample-refs.js
 
 D) Orchestration
+
 - npm scripts in package.json
 
 ### 3.2 Data Interfaces
 
-1) Sample map endpoint
+1. Sample map endpoint
+
 - URL: default http://localhost:5432
 - Expected payload: JSON object
-- Optional key: _base
-- Sound keys: all keys except _base
+- Optional key: \_base
+- Sound keys: all keys except \_base
 
-2) Strudel source scanner
-- Input: all *.strudel.js files (recursive)
+2. Strudel source scanner
+
+- Input: all \*.strudel.js files (recursive from project root, including tracks/)
 - Extraction target: symbols used in s("...") calls
+- Note: the validator currently scans s("...") only; direct sound("...") calls are not extracted
 
 ---
 
@@ -87,15 +100,20 @@ D) Orchestration
   - Static scan of Strudel files
   - Symbol extraction and consistency check
 
+- tracks/
+  - Strudel tune files
+  - Each file is a self-contained composition
+  - Current tracks use built-in synths/drums; no local samples required
+
 - samples/
-  - Local sample repository
+  - Local sample repository (git-ignored)
   - Folder names become playable sound keys
   - Current scaffold:
     - samples/kick
     - samples/snare
     - samples/hh
 
-- *.strudel.js
+- \*.strudel.js (under tracks/)
   - Composition and playback logic
   - May include prebake bootstrap and layered patterns
 
@@ -136,6 +154,7 @@ D) Orchestration
 ### 6.1 scripts/sampler-smoke.js
 
 Responsibilities:
+
 - Load endpoint URL from STRUDEL_SAMPLES_URL or default localhost
 - Validate URL syntax
 - Perform HTTP GET
@@ -145,6 +164,7 @@ Responsibilities:
 - Print loaded sound key count
 
 Error handling:
+
 - Invalid URL -> exit 1
 - Request/network error -> exit 1
 - Timeout -> exit 1
@@ -153,12 +173,14 @@ Error handling:
 - Non-object payload -> exit 1
 
 Success output:
-- Server reachable + key count (excluding _base)
+
+- Server reachable + key count (excluding \_base)
 
 ### 6.2 scripts/validate-sample-refs.js
 
 Responsibilities:
-- Recursively enumerate *.strudel.js files
+
+- Recursively enumerate \*.strudel.js files
 - Ignore hidden dirs and node_modules
 - Extract symbols from s("...") via regex
 - Normalize indexed tokens (e.g., hh:2 -> hh)
@@ -167,12 +189,14 @@ Responsibilities:
 - Report missing names with file provenance
 
 Internal functions:
+
 - listStrudelFiles(dir)
 - extractSampleRefs(source)
 - loadSampleMap(urlString)
 - main()
 
 Failure semantics:
+
 - Any missing symbol -> non-zero exit
 - Endpoint or JSON issues -> non-zero exit
 
@@ -201,21 +225,32 @@ From package.json:
   - Run checks + print next action note
 
 Operational expectation:
+
 - samples server should remain running while composing
 
 ---
 
 ## 8) Current Constraints and Known Gaps
 
-1) Empty sample map when no local files exist
+1. Empty sample map when no local files exist
+
 - Smoke passes with 0 keys
 - Validate fails for any referenced names
 
-2) Mixed runtime symbol sources
+2. Mixed runtime symbol sources
+
 - Some symbols may come from Strudel built-ins or prebake helpers
 - Current validator treats all s("...") symbols as local-map required
+- Tunes using sound("...") instead of s("...") are not scanned by the validator
 
-3) Browser-oriented helpers in tutorial code
+3. sound() vs s() coverage gap
+
+- Most included tracks use sound("..."), which the validator regex does not match
+- Validator currently only catches s("...") references
+- This is acceptable while tunes use built-in sounds only
+
+4. Browser-oriented helpers in tutorial code
+
 - Some tutorial patterns/functions may be browser REPL specific
 - VS Code runtime behavior may differ
 
@@ -223,19 +258,22 @@ Operational expectation:
 
 ## 9) Design Decisions
 
-1) Use @strudel/sampler instead of custom server by default
-Rationale:
+1. Use @strudel/sampler instead of custom server by default
+   Rationale:
+
 - Minimal setup
 - Convention-aligned with Strudel ecosystem
 - Lower maintenance overhead
 
-2) Keep health and validation as separate scripts
-Rationale:
+2. Keep health and validation as separate scripts
+   Rationale:
+
 - Better diagnostics
 - Faster triage of endpoint vs symbol errors
 
-3) Keep endpoint configurable via env var
-Rationale:
+3. Keep endpoint configurable via env var
+   Rationale:
+
 - Supports alternate ports/hosts without code changes
 
 ---
@@ -243,6 +281,7 @@ Rationale:
 ## 10) Extensibility Plan
 
 Near-term enhancements:
+
 1. Mixed-mode validator
    - Ignore known built-ins and configurable allowlist
 2. Validation scope controls
@@ -253,6 +292,7 @@ Near-term enhancements:
    - Optional script to download a small starter sample set
 
 Longer-term enhancements:
+
 1. CI integration for pre-merge checks
 2. Versioned sample manifest lock
 3. Optional custom API layer only if advanced requirements emerge
@@ -293,15 +333,18 @@ Longer-term enhancements:
 ## 12) Operational Runbook
 
 Daily workflow:
+
 1. npm run samples
 2. npm run samples:check
 3. Live-code in Strudel file
 
 Before sharing/changing tunes:
+
 1. npm run samples:preflight
 2. Resolve missing symbol reports
 
 Troubleshooting quick map:
+
 - Smoke fails -> endpoint/network/server issue
 - Validate fails -> sample naming mismatch
 - Runtime sound-not-found -> tune uses symbol not available at runtime
@@ -326,4 +369,6 @@ Troubleshooting quick map:
 5. Combined checks run through npm script chain
 
 Status:
+
 - Implemented and runnable in current workspace
+- All included tunes play with built-in sounds; sample server optional
