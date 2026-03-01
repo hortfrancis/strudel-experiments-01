@@ -1,0 +1,22 @@
+{
+  "name": "strudel-experiments-01",
+  "version": "1.0.0",
+  "description": "",
+  "main": "one.strudel.js",
+  "scripts": {
+    "samples": "cd samples && sampler",
+    "samples:init": "mkdir -p samples/kick samples/snare samples/hh",
+    "samples:smoke": "node scripts/sampler-smoke.js",
+    "samples:validate": "node scripts/validate-sample-refs.js",
+    "samples:check": "npm run samples:smoke && npm run samples:validate",
+    "samples:preflight": "npm run samples:check && echo '[samples:preflight] Server + sample refs look good. Next: Cmd+Enter in VS Code and confirm no runtime sound errors.'",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@strudel/sampler": "^0.2.4"
+  }
+}

@@ -1,0 +1,6 @@
+# For an npm project
+node_modules/
+dist/
+build/
+# For Strudel sample projects
+samples/
