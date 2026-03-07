@@ -11,6 +11,9 @@ export function App() {
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [code, setCode] = useState(DEFAULT_CODE);
   const [bpm, setBpm] = useState(120);
+  const [bpmInput, setBpmInput] = useState('120');
+  const [bpmError, setBpmError] = useState<string | null>(null);
+  const bpmInputRef = useRef<HTMLInputElement>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [newPresetName, setNewPresetName] = useState('');
@@ -66,6 +69,59 @@ export function App() {
     if (!name) return;
     savePreset(name, code);
     setNewPresetName('');
+  };
+
+  const handleBpmFocus = () => {
+    setBpmError(null);
+    bpmInputRef.current?.select();
+  };
+
+  const handleBpmChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setBpmInput(e.target.value);
+    setBpmError(null);
+  };
+
+  const handleBpmKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      const next = Math.min(400, bpm + 10);
+      setBpm(next);
+      setBpmInput(String(next));
+      setBpmError(null);
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = Math.max(20, bpm - 10);
+      setBpm(next);
+      setBpmInput(String(next));
+      setBpmError(null);
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const raw = bpmInput.trim();
+      const n = Number(raw);
+      if (raw === '' || !Number.isFinite(n)) {
+        setBpmError('Enter a number');
+        setBpmInput(String(bpm));
+        return;
+      }
+      const rounded = Math.round(n);
+      if (rounded < 20 || rounded > 400) {
+        setBpmError('BPM must be 20–400');
+        setBpmInput(String(bpm));
+        return;
+      }
+      setBpm(rounded);
+      setBpmInput(String(rounded));
+      setBpmError(null);
+    }
+  };
+
+  const handleBpmBlur = () => {
+    setBpmInput(String(bpm));
+    setBpmError(null);
   };
 
   return (
@@ -145,17 +201,28 @@ export function App() {
             >
               ■ Stop
             </button>
-            <label className="bpm-label">
-              BPM
-              <input
-                type="number"
-                className="input bpm-input"
-                value={bpm}
-                min={20}
-                max={400}
-                onChange={(e) => setBpm(Math.max(20, Math.min(400, Number(e.target.value))))}
-              />
-            </label>
+            <div className="bpm-wrap">
+              <label className="bpm-label">
+                BPM
+                <input
+                  ref={bpmInputRef}
+                  type="text"
+                  inputMode="numeric"
+                  className={`input bpm-input ${bpmError ? 'bpm-input-error' : ''}`}
+                  value={bpmInput}
+                  onFocus={handleBpmFocus}
+                  onChange={handleBpmChange}
+                  onKeyDown={handleBpmKeyDown}
+                  onBlur={handleBpmBlur}
+                />
+                <span
+                  className={`bpm-value bpm-value-${bpm < 50 ? 'green' : bpm < 100 ? 'blue' : bpm < 150 ? 'yellow' : 'orange'}`}
+                >
+                  {bpm}
+                </span>
+              </label>
+              {bpmError && <span className="bpm-error">{bpmError}</span>}
+            </div>
           </div>
         </main>
 

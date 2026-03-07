@@ -9,12 +9,16 @@ export interface StrudelEngine {
   stop(): void;
 }
 
+// URL of the local @strudel/sampler server (npm run samples).
+const SAMPLER_URL = 'http://localhost:5432';
+
 // @strudel/web lazily imported so Vite doesn't choke on it at module parse time.
 type StrudelWebModule = {
   initStrudel: (options?: Record<string, unknown>) => void;
   initAudio: () => Promise<void>;
   evaluate: (code: string) => Promise<unknown>;
   hush: () => void;
+  samples: (url: string) => Promise<void>;
 };
 
 let mod: StrudelWebModule | null = null;
@@ -31,8 +35,13 @@ async function loadMod(): Promise<StrudelWebModule> {
 const engine: StrudelEngine = {
   async init() {
     if (audioReady) return;
-    const { initStrudel } = await loadMod();
-    initStrudel();
+    const { initStrudel, samples } = await loadMod();
+    initStrudel({
+      // Load the local sampler server so ElevenLabs-generated files in
+      // samples/<name>/ are available as sound("<name>") in patterns.
+      // Fails silently if the server isn't running.
+      prebake: () => samples(SAMPLER_URL).catch(() => {}),
+    });
     audioReady = true;
   },
 

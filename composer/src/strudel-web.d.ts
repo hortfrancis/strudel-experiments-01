@@ -5,4 +5,6 @@ declare module '@strudel/web' {
   export function evaluate(code: string): Promise<{ pattern: unknown }>;
   /** Stop all currently playing patterns. */
   export function hush(): void;
+  /** Load a sample map from a URL (e.g. the local @strudel/sampler server). */
+  export function samples(url: string): Promise<void>;
 }
