@@ -97,12 +97,17 @@ export function App() {
     setPlaying(false);
   };
 
-  const handlePlayOnce = async () => {
+  const playOnce = async (target: string) => {
     setError(null);
     seenErrors.current.clear();
+    if (playOnceTimer.current !== null) {
+      clearTimeout(playOnceTimer.current);
+      playOnceTimer.current = null;
+      engine.stop();
+    }
     try {
-      const durationMs = await detectSampleDuration(code);
-      await engine.play(code, bpm);
+      const durationMs = await detectSampleDuration(target);
+      await engine.play(target, bpm);
       setPlaying(true);
       playOnceTimer.current = setTimeout(() => {
         engine.stop();
@@ -114,6 +119,8 @@ export function App() {
       setPlaying(false);
     }
   };
+
+  const handlePlayOnce = () => playOnce(code);
 
   const handleSave = () => {
     const name = newPresetName.trim();
@@ -251,6 +258,15 @@ export function App() {
                   title={`Insert sound("${s}")`}
                 >
                   {s}
+                </button>
+                <button
+                  className="sounds-play"
+                  onClick={() => audioEnabled && playOnce(`sound("${s}")`)}
+                  disabled={!audioEnabled || playing}
+                  title={audioEnabled ? `Play ${s} once` : 'Enable audio first'}
+                  aria-label={`Play ${s}`}
+                >
+                  ▶
                 </button>
               </li>
             ))}
