@@ -63,6 +63,45 @@ export function App() {
     view.focus();
   };
 
+  /**
+   * Add a sound("name") call to the editor as a stack item so all clicked
+   * sounds play simultaneously.
+   *
+   * Rules:
+   *  1. Empty / comment-only editor  →  set to  sound("name")
+   *  2. Already a stack(…) call      →  append  sound("name") before closing )
+   *  3. Any other expression         →  wrap in  stack(<expr>, sound("name"))
+   */
+  const addSoundToStack = (name: string) => {
+    const snippet = `sound("${name}")`;
+    // Strip comments to figure out what "real" code is present
+    const stripped = code
+      .replace(/\/\/[^\n]*/g, '')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .trim();
+
+    if (!stripped) {
+      setCode(snippet);
+      return;
+    }
+
+    if (/^stack\s*\(/s.test(stripped) && stripped.endsWith(')')) {
+      // Already a stack — insert new item before the final closing paren
+      const lastClose = code.lastIndexOf(')');
+      const before = code.slice(0, lastClose).trimEnd();
+      const after = code.slice(lastClose);
+      const sep = before.endsWith(',') ? '' : ',';
+      setCode(`${before}${sep}\n  ${snippet}\n${after}`);
+      return;
+    }
+
+    // Wrap everything in stack, preserving any leading comments
+    const commentBlock = code.match(/^((?:[ \t]*\/\/[^\n]*\n)*)([\s\S]*)$/);
+    const leading = commentBlock?.[1] ?? '';
+    const body = (commentBlock?.[2] ?? code).trim();
+    setCode(`${leading}stack(\n  ${body},\n  ${snippet}\n)`);
+  };
+
   const { presets, savePreset, deletePreset } = usePresets();
   const { sounds, loading: soundsLoading, refresh: refreshSounds } = useSamples();
 
@@ -322,8 +361,8 @@ export function App() {
               <li key={s} className="sounds-item">
                 <button
                   className="sounds-name"
-                  onClick={() => insertAtCursor(`sound("${s}")`)}
-                  title={`Insert sound("${s}") at cursor`}
+                  onClick={() => addSoundToStack(s)}
+                  title={`Add sound("${s}") to stack`}
                 >
                   {s}
                 </button>
