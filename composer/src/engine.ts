@@ -7,6 +7,8 @@ export interface StrudelEngine {
   init(): Promise<void>;
   play(code: string, bpm?: number): Promise<void>;
   stop(): void;
+  /** Re-fetches the sampler server map so newly generated files are usable. */
+  reloadSamples(): Promise<void>;
 }
 
 // URL of the local @strudel/sampler server (npm run samples).
@@ -55,6 +57,11 @@ const engine: StrudelEngine = {
   stop() {
     if (!mod) return;
     mod.hush();
+  },
+
+  async reloadSamples() {
+    const { samples } = await loadMod();
+    await samples(SAMPLER_URL).catch(() => {});
   },
 };
 

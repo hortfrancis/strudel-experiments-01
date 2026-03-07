@@ -68,7 +68,10 @@ export function App() {
       const data: { key?: string; error?: string } = await res.json();
       if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
       setGenPrompt('');
+      // Refresh the sidebar list and re-register the new sample with Strudel
+      // so it's playable immediately without restarting the engine.
       await refreshSounds();
+      await engine.reloadSamples();
     } catch (e) {
       setGenError(e instanceof Error ? e.message : String(e));
     } finally {
