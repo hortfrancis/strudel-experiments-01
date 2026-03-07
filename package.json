@@ -10,6 +10,8 @@
     "samples:validate": "node scripts/validate-sample-refs.cjs",
     "samples:check": "npm run samples:smoke && npm run samples:validate",
     "samples:preflight": "npm run samples:check && echo '[samples:preflight] Server + sample refs look good. Next: Cmd+Enter in VS Code and confirm no runtime sound errors.'",
+    "composer": "concurrently --names \"sampler,composer\" --prefix-colors \"cyan,green\" --kill-others-on-fail \"npm run samples\" \"npm run composer:vite\"",
+    "composer:vite": "cd composer && npm run dev",
     "elevenlabs:generate": "tsx scripts/generate-sfx.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
@@ -19,9 +21,10 @@
   "license": "ISC",
   "type": "module",
   "devDependencies": {
-    "@types/node": "^22.10.0",
     "@elevenlabs/elevenlabs-js": "^2.38.1",
     "@strudel/sampler": "^0.2.4",
+    "@types/node": "^22.10.0",
+    "concurrently": "^9.2.1",
     "dotenv": "^16.6.1",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
