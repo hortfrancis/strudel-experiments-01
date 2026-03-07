@@ -11,13 +11,15 @@
     "samples:check": "npm run samples:smoke && npm run samples:validate",
     "samples:preflight": "npm run samples:check && echo '[samples:preflight] Server + sample refs look good. Next: Cmd+Enter in VS Code and confirm no runtime sound errors.'",
     "elevenlabs:generate": "tsx scripts/generate-sfx.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "@types/node": "^22.10.0",
     "@elevenlabs/elevenlabs-js": "^2.38.1",
     "@strudel/sampler": "^0.2.4",
     "dotenv": "^16.6.1",

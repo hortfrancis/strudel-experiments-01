@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
-import { parseCliArgs, nextFileIndex, buildApiRequest } from "./sfx-utils.ts";
+import { parseCliArgs, nextFileIndex, buildApiRequest } from "./sfx-utils.js";
 
 const { values } = parseArgs({
   options: {

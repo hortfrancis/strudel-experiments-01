@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { parseCliArgs, nextFileIndex, buildApiRequest } from "./sfx-utils.ts";
+import { parseCliArgs, nextFileIndex, buildApiRequest } from "./sfx-utils.js";
 
 describe("parseCliArgs", () => {
   it("returns parsed args when name and prompt are provided", () => {
