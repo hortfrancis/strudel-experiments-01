@@ -46,7 +46,7 @@ html, body, #root {
 .layout {
   flex: 1;
   display: grid;
-  grid-template-columns: 200px 1fr 260px;
+  grid-template-columns: 300px 1fr 260px;
   gap: 1px;
   background: var(--border);
   overflow: hidden;
