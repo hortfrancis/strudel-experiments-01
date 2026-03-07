@@ -10,8 +10,8 @@ Strudel live-coding music experiments in VS Code, with optional local custom sam
   - `tracks/time.strudel.js` — Pink Floyd "Time" approximation
   - `tracks/tutorial.strudel.js` — prebake-based tutorial experiments
 - Local sample tooling:
-  - `scripts/sampler-smoke.js` — endpoint + JSON health check
-  - `scripts/validate-sample-refs.js` — static scan for missing sample refs
+  - `scripts/sampler-smoke.cjs` — endpoint + JSON health check
+  - `scripts/validate-sample-refs.cjs` — static scan for missing sample refs
 - Design doc:
   - `LLD.md`
 
@@ -78,8 +78,22 @@ await samples(String.raw`http://localhost:5432`);
 - `npm run samples:check`  
   Run smoke + validate.
 
-- `npm run samples:preflight`  
+- `npm run samples:preflight`
   Run checks and print next-step reminder.
+
+- `npm run elevenlabs:generate -- --name <sound-name> --prompt <"description"> [--duration <0.5-30>] [--influence <0.0-1.0>] [--loop]`
+  Generate a sound effect via the ElevenLabs API and save it to `samples/elevenlabs/<name>/`. Requires `ELEVENLABS_API_KEY` in `.env`.
+
+  ```bash
+  npm run elevenlabs:generate -- --name riser --prompt "tense cinematic riser"
+  ```
+
+- `npm run test`  
+  Run Vitest unit tests (covers `scripts/sfx-utils.ts` and related helpers).
+
+## Testing
+
+Tests use [Vitest](https://vitest.dev/). Run once with `npm run test`, or use `npx vitest` for watch mode during development. Tests cover the ElevenLabs SFX helpers (`scripts/sfx-utils.ts`).
 
 ## Notes about validation
 
