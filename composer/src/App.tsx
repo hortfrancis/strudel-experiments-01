@@ -49,6 +49,33 @@ export function App() {
   const { presets, savePreset, deletePreset } = usePresets();
   const { sounds, loading: soundsLoading, refresh: refreshSounds } = useSamples();
 
+  // ── Sound generation ──────────────────────────────────────────────────────
+  const [genPrompt, setGenPrompt] = useState('');
+  const [generating, setGenerating] = useState(false);
+  const [genError, setGenError] = useState<string | null>(null);
+
+  const handleGenerate = async () => {
+    const prompt = genPrompt.trim();
+    if (!prompt) return;
+    setGenerating(true);
+    setGenError(null);
+    try {
+      const res = await fetch('/api/generate-sound', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt }),
+      });
+      const data: { key?: string; error?: string } = await res.json();
+      if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
+      setGenPrompt('');
+      await refreshSounds();
+    } catch (e) {
+      setGenError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   // Collect Strudel's internal log events (e.g. "sound bd not found")
   // into the Output panel so they're visible without opening DevTools.
   const seenErrors = useRef(new Set<string>());
@@ -243,6 +270,27 @@ export function App() {
               ↺
             </button>
           </div>
+          {/* ── Generate form ── */}
+          <div className="sounds-generate">
+            <input
+              className="input sounds-gen-input"
+              value={genPrompt}
+              onChange={(e) => setGenPrompt(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && !generating && genPrompt.trim() && handleGenerate()}
+              placeholder="Describe a sound…"
+              disabled={generating}
+            />
+            <button
+              className="btn-secondary sounds-gen-btn"
+              onClick={handleGenerate}
+              disabled={generating || !genPrompt.trim()}
+              title="Generate via ElevenLabs"
+            >
+              {generating ? '…' : 'Generate'}
+            </button>
+          </div>
+          {genError && <p className="sounds-gen-error">{genError}</p>}
+
           <ul className="sounds-list">
             {soundsLoading && (
               <li className="sounds-empty">Loading…</li>

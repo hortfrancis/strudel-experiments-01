@@ -227,6 +227,35 @@ html, body, #root {
   color: var(--text-muted);
 }
 
+/* ── Generate form ── */
+.sounds-generate {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sounds-gen-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.sounds-gen-btn {
+  flex-shrink: 0;
+  padding: 4px 8px;
+}
+
+.sounds-gen-error {
+  padding: 4px 10px 6px;
+  font-size: 11px;
+  color: var(--error);
+  line-height: 1.4;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  word-break: break-word;
+}
+
 /* ── Editor panel ── */
 .panel-editor {
   overflow: hidden;
