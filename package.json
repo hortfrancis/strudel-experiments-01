@@ -6,17 +6,22 @@
   "scripts": {
     "samples": "cd samples && sampler",
     "samples:init": "mkdir -p samples/kick samples/snare samples/hh",
-    "samples:smoke": "node scripts/sampler-smoke.js",
-    "samples:validate": "node scripts/validate-sample-refs.js",
+    "samples:smoke": "node scripts/sampler-smoke.cjs",
+    "samples:validate": "node scripts/validate-sample-refs.cjs",
     "samples:check": "npm run samples:smoke && npm run samples:validate",
     "samples:preflight": "npm run samples:check && echo '[samples:preflight] Server + sample refs look good. Next: Cmd+Enter in VS Code and confirm no runtime sound errors.'",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "elevenlabs:generate": "tsx scripts/generate-sfx.ts",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "devDependencies": {
-    "@strudel/sampler": "^0.2.4"
+    "@elevenlabs/elevenlabs-js": "^2.38.1",
+    "@strudel/sampler": "^0.2.4",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
   }
 }
