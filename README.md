@@ -1,9 +1,13 @@
 # strudel-experiments-01
 
-Strudel live-coding music experiments in VS Code, with optional local custom sample serving via `@strudel/sampler`.
+Strudel live-coding music experiments: a browser-based React Composer, VS Code workflow, and optional local custom sample serving via `@strudel/sampler`.
 
 ## What this repo contains
 
+- **React Composer** (`composer/`) — Browser app to write, play, and recall Strudel patterns without VS Code:
+  - Code editor, Play/Stop, BPM control
+  - Save/load presets (localStorage)
+  - Error display when code fails
 - Strudel tune files (in `tracks/`):
   - `tracks/one.strudel.js` — "Late Night Drive" layered synth + drums
   - `tracks/two.strudel.js` — distorted variant of Late Night Drive
@@ -12,16 +16,16 @@ Strudel live-coding music experiments in VS Code, with optional local custom sam
 - Local sample tooling:
   - `scripts/sampler-smoke.cjs` — endpoint + JSON health check
   - `scripts/validate-sample-refs.cjs` — static scan for missing sample refs
-- Design doc:
-  - `LLD.md`
+- Design docs:
+  - `LLD.md` — low-level design
+  - `specs/react-composer.md` — Composer spec
 
 > **Note:** The included tunes use Strudel's built-in synths and drum sounds (`bd`, `sd`, `hh`, `sawtooth`, `triangle`, etc.) so they play without any local sample files. The sample tooling is available for when you add your own audio.
 
 ## Prerequisites
 
 - Node.js 18+
-- VS Code
-- Strudel VS extension
+- For **Option B (VS Code)**: VS Code + [Strudel VS extension](https://marketplace.visualstudio.com/items?itemName=tidalcycles.strudel)
 
 ## Quick Start
 
@@ -30,6 +34,18 @@ Strudel live-coding music experiments in VS Code, with optional local custom sam
 ```bash
 npm install
 ```
+
+### Option A: Browser Composer
+
+2. Run the Composer (starts sample server + Vite dev server):
+
+```bash
+npm run composer
+```
+
+3. Open the URL shown (typically `http://localhost:5173`), click **Enable Audio**, then write or paste a Strudel pattern and press Play.
+
+### Option B: VS Code
 
 2. Open any `tracks/*.strudel.js` file in VS Code and evaluate with **Cmd+Enter**.
 
@@ -63,6 +79,12 @@ await samples(String.raw`http://localhost:5432`);
 
 ## npm Scripts
 
+- `npm run composer`  
+  Start sample server + React Composer dev server (browser-based pattern editor).
+
+- `npm run composer:vite`  
+  Start only the Composer Vite dev server (requires sample server separately if using local samples).
+
 - `npm run samples:init`  
   Create starter local sample directories.
 
@@ -91,6 +113,9 @@ await samples(String.raw`http://localhost:5432`);
 - `npm run test`  
   Run Vitest unit tests (covers `scripts/sfx-utils.ts` and related helpers).
 
+- `npm run typecheck`  
+  Run TypeScript type checking (no emit).
+
 ## Testing
 
 Tests use [Vitest](https://vitest.dev/). Run once with `npm run test`, or use `npx vitest` for watch mode during development. Tests cover the ElevenLabs SFX helpers (`scripts/sfx-utils.ts`).
@@ -108,7 +133,9 @@ Tests use [Vitest](https://vitest.dev/). Run once with `npm run test`, or use `n
 
 ## Development Workflow
 
-Typical session:
+**Composer (browser):** Run `npm run composer` and iterate in the browser. The sample server and Vite dev server start together.
+
+**VS Code:** Typical session:
 
 1. Keep sample server running:
 
