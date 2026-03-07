@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
+import type { EditorView } from '@codemirror/view';
 import engine from './engine';
 import { usePresets } from './usePresets';
 import { useSamples } from './useSamples';
@@ -44,7 +45,23 @@ export function App() {
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const playOnceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const editorViewRef = useRef<EditorView | null>(null);
   const [newPresetName, setNewPresetName] = useState('');
+
+  /** Insert text at the current cursor position (or replace selection). */
+  const insertAtCursor = (text: string) => {
+    const view = editorViewRef.current;
+    if (!view) {
+      setCode((prev) => prev + '\n' + text);
+      return;
+    }
+    const { from, to } = view.state.selection.main;
+    view.dispatch({
+      changes: { from, to, insert: text },
+      selection: { anchor: from + text.length },
+    });
+    view.focus();
+  };
 
   const { presets, savePreset, deletePreset } = usePresets();
   const { sounds, loading: soundsLoading, refresh: refreshSounds } = useSamples();
@@ -305,8 +322,8 @@ export function App() {
               <li key={s} className="sounds-item">
                 <button
                   className="sounds-name"
-                  onClick={() => setCode(`sound("${s}")`)}
-                  title={`Insert sound("${s}")`}
+                  onClick={() => insertAtCursor(`sound("${s}")`)}
+                  title={`Insert sound("${s}") at cursor`}
                 >
                   {s}
                 </button>
@@ -329,6 +346,7 @@ export function App() {
           <CodeMirror
             value={code}
             onChange={setCode}
+            onCreateEditor={(view) => { editorViewRef.current = view; }}
             extensions={[javascript()]}
             theme="dark"
             className="editor"
