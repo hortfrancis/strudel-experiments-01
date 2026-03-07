@@ -7,6 +7,32 @@ import { usePresets } from './usePresets';
 const DEFAULT_CODE = `// Strudel pattern — uses built-in synth (no samples needed)
 note("c3 [e3 g3] b3 a3").s("triangle")`;
 
+const SAMPLER_URL = 'http://localhost:5432';
+
+/** Resolve duration (ms) of the first sample referenced in the code.
+ *  Extracts the first sound("name") token, looks it up in the sampler
+ *  map, then loads the file into a temporary Audio element.
+ *  Falls back to 10 s if anything fails. */
+async function detectSampleDuration(code: string): Promise<number> {
+  const FALLBACK = 10_000;
+  const match = code.match(/sound\s*\(\s*["']([^"'/\s]+)["']/);
+  if (!match) return FALLBACK;
+  try {
+    const map: Record<string, string[]> = await fetch(SAMPLER_URL).then((r) => r.json());
+    const files = map[match[1]];
+    if (!files?.length) return FALLBACK;
+    const url = SAMPLER_URL + files[0];
+    return await new Promise<number>((resolve) => {
+      const audio = new Audio(url);
+      const t = setTimeout(() => resolve(FALLBACK), 5_000);
+      audio.addEventListener('loadedmetadata', () => { clearTimeout(t); resolve(audio.duration * 1000); });
+      audio.addEventListener('error', () => { clearTimeout(t); resolve(FALLBACK); });
+    });
+  } catch {
+    return FALLBACK;
+  }
+}
+
 export function App() {
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [code, setCode] = useState(DEFAULT_CODE);
@@ -16,6 +42,7 @@ export function App() {
   const bpmInputRef = useRef<HTMLInputElement>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const playOnceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [newPresetName, setNewPresetName] = useState('');
 
   const { presets, savePreset, deletePreset } = usePresets();
@@ -60,8 +87,30 @@ export function App() {
   };
 
   const handleStop = () => {
+    if (playOnceTimer.current !== null) {
+      clearTimeout(playOnceTimer.current);
+      playOnceTimer.current = null;
+    }
     engine.stop();
     setPlaying(false);
+  };
+
+  const handlePlayOnce = async () => {
+    setError(null);
+    seenErrors.current.clear();
+    try {
+      const durationMs = await detectSampleDuration(code);
+      await engine.play(code, bpm);
+      setPlaying(true);
+      playOnceTimer.current = setTimeout(() => {
+        engine.stop();
+        setPlaying(false);
+        playOnceTimer.current = null;
+      }, durationMs + 300); // 300 ms tail buffer
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setPlaying(false);
+    }
   };
 
   const handleSave = () => {
@@ -193,6 +242,14 @@ export function App() {
               disabled={!audioEnabled || playing}
             >
               ▶ Play
+            </button>
+            <button
+              className="btn-secondary"
+              onClick={handlePlayOnce}
+              disabled={!audioEnabled || playing}
+              title="Play once then auto-stop"
+            >
+              ▶ Once
             </button>
             <button
               className="btn-secondary"
