@@ -4,8 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import dotenv from 'dotenv';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Load .env from the repo root (one level above composer/)
+dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
 // Samples live at <repo-root>/samples/elevenlabs/
 const SAMPLES_ROOT = path.resolve(__dirname, '..', 'samples', 'elevenlabs');
