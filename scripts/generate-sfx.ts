@@ -31,7 +31,7 @@ if (!apiKey) {
   process.exit(1);
 }
 
-const sampleDir = join("samples", args.name);
+const sampleDir = join("samples", "elevenlabs", args.name);
 await mkdir(sampleDir, { recursive: true });
 
 const index = await nextFileIndex(sampleDir);
