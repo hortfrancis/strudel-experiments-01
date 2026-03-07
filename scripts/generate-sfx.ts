@@ -1,7 +1,9 @@
+import "dotenv/config";
 import { parseArgs } from "node:util";
-import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
+import { parseCliArgs, nextFileIndex, buildApiRequest } from "./sfx-utils.ts";
 
 const { values } = parseArgs({
   options: {
@@ -13,7 +15,10 @@ const { values } = parseArgs({
   },
 });
 
-if (!values.name || !values.prompt) {
+let args;
+try {
+  args = parseCliArgs(values);
+} catch (err: unknown) {
   console.error(
     'Usage: tsx scripts/generate-sfx.ts --name <sound-name> --prompt <"text description"> [--duration <0.5-30>] [--influence <0.0-1.0>] [--loop]'
   );
@@ -26,35 +31,17 @@ if (!apiKey) {
   process.exit(1);
 }
 
-const sampleDir = join("samples", values.name);
+const sampleDir = join("samples", args.name);
 await mkdir(sampleDir, { recursive: true });
 
-// Determine next available index
-let nextIndex = 1;
-const files = await readdir(sampleDir);
-const indices = files
-  .filter((f) => /^\d{3}\.mp3$/.test(f))
-  .map((f) => parseInt(f.slice(0, 3), 10));
-if (indices.length > 0) {
-  nextIndex = Math.max(...indices) + 1;
-}
-
-const filename = String(nextIndex).padStart(3, "0") + ".mp3";
+const index = await nextFileIndex(sampleDir);
+const filename = String(index).padStart(3, "0") + ".mp3";
 const outPath = join(sampleDir, filename);
 
 const client = new ElevenLabsClient({ apiKey });
 
 try {
-  const stream = await client.textToSoundEffects.convert({
-    text: values.prompt,
-    ...(values.duration != null && {
-      durationSeconds: parseFloat(values.duration),
-    }),
-    ...(values.influence != null && {
-      promptInfluence: parseFloat(values.influence),
-    }),
-    ...(values.loop && { loop: true }),
-  });
+  const stream = await client.textToSoundEffects.convert(buildApiRequest(args));
 
   // Collect the ReadableStream<Uint8Array> into a buffer
   const chunks: Uint8Array[] = [];

@@ -2,5 +2,12 @@
 node_modules/
 dist/
 build/
+# Secrets (ElevenLabs, etc.)
+.env
+.env.local
+# macOS
+.DS_Store
+# Test coverage
+coverage/
 # For Strudel sample projects
 samples/
