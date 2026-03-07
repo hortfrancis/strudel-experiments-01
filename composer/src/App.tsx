@@ -3,6 +3,7 @@ import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 import engine from './engine';
 import { usePresets } from './usePresets';
+import { useSamples } from './useSamples';
 
 const DEFAULT_CODE = `// Strudel pattern — uses built-in synth (no samples needed)
 note("c3 [e3 g3] b3 a3").s("triangle")`;
@@ -46,6 +47,7 @@ export function App() {
   const [newPresetName, setNewPresetName] = useState('');
 
   const { presets, savePreset, deletePreset } = usePresets();
+  const { sounds, loading: soundsLoading, refresh: refreshSounds } = useSamples();
 
   // Collect Strudel's internal log events (e.g. "sound bd not found")
   // into the Output panel so they're visible without opening DevTools.
@@ -217,6 +219,38 @@ export function App() {
                   aria-label="Delete preset"
                 >
                   ×
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          {/* ── Sounds section ── */}
+          <div className="sounds-header">
+            <span className="panel-title sounds-title">Sounds</span>
+            <button
+              className="btn-refresh"
+              onClick={refreshSounds}
+              disabled={soundsLoading}
+              title="Refresh sounds"
+            >
+              ↺
+            </button>
+          </div>
+          <ul className="sounds-list">
+            {soundsLoading && (
+              <li className="sounds-empty">Loading…</li>
+            )}
+            {!soundsLoading && sounds.length === 0 && (
+              <li className="sounds-empty">No sounds found</li>
+            )}
+            {!soundsLoading && sounds.map((s) => (
+              <li key={s} className="sounds-item">
+                <button
+                  className="sounds-name"
+                  onClick={() => setCode(`sound("${s}")`)}
+                  title={`Insert sound("${s}")`}
+                >
+                  {s}
                 </button>
               </li>
             ))}
